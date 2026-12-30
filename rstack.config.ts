@@ -32,13 +32,13 @@ define.lib({
   ],
   source: {
     entry: {
-      index: "./src/index.ts",
+      index: "./packages/core/src/index.ts",
     },
   },
 });
 
 define.test({
-  include: ["src/**/*.test.ts"],
+  include: ["test/**/*.test.ts"],
   testEnvironment: "node",
 });
 
@@ -52,6 +52,8 @@ define.lint([
       "**/public/rstack-console/**",
       "**/.output/**",
       "**/examples/**",
+      "**/.planning/**",
+      "**/.claude/**",
     ],
   },
 ]);
@@ -67,5 +69,8 @@ define.fmt({
     "dist/**",
     ".output/**",
     "examples/**",
+    ".planning/**",
+    ".claude/**",
+    "packages/*/dist/**",
   ],
 });

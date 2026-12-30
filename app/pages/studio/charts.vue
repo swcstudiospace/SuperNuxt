@@ -3,11 +3,11 @@ import { barX, defineChart } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { Chart } from "@tanstack/charts/vue";
-import { missions } from "../../../shared/missions";
+import { missions } from "#layers/supernuxt/shared/missions";
 
 const focused = ref("");
 
-function onFocusChange(point: { y?: unknown } | null) {
+function onFocusChange(point: { y: unknown } | null | undefined): void {
   focused.value = point ? String(point.y) : "";
 }
 

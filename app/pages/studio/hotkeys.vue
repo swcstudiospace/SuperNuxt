@@ -20,7 +20,7 @@ useHotkey(
   { ignoreInputs: true },
 );
 
-const { hotkeys } = useHotkeyRegistrations();
+const { hotkeys: registered } = useHotkeyRegistrations();
 </script>
 
 <template>
@@ -45,10 +45,10 @@ const { hotkeys } = useHotkeyRegistrations();
     </ol>
     <h2>Registered</h2>
     <ul>
-      <li v-for="item in hotkeys" :key="item.id">
+      <li v-for="item in registered" :key="item.id">
         <code>{{ item.hotkey }}</code> · fired {{ item.triggerCount }}
       </li>
     </ul>
-    <p v-if="!hotkeys.length" class="meta">No hotkeys are registered.</p>
+    <p v-if="!registered.length" class="meta">No hotkeys are registered.</p>
   </div>
 </template>

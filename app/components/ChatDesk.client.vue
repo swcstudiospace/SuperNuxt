@@ -6,11 +6,11 @@ const { messages, sendMessage, isLoading, error, stop } = useChat({
   connection: fetchServerSentEvents("/api/chat"),
 });
 
-function textOf(part: { type?: string; content?: unknown; text?: unknown }) {
-  if (part.type !== "text") return "";
-  if (typeof part.content === "string" && part.content) return part.content;
-  if (typeof part.text === "string") return part.text;
-  return "";
+function textOf(part: unknown): string {
+  const view = part as { type?: string; content?: unknown; text?: unknown };
+  if (view.type !== "text") return "";
+  const value = view.content || view.text;
+  return typeof value === "string" ? value : "";
 }
 
 function send() {

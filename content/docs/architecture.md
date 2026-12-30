@@ -5,7 +5,7 @@ section: Architecture
 order: 1
 ---
 
-SuperNuxt is a Nuxt 4.6 layer. The package entry `.` is `nuxt.config.ts`, which calls `defineLayerConfig` in `src/domain/layer.ts`. A consumer that extends the layer gets the module, the CSS, the landing page, this documentation, and the studio. The export `./nuxt` is the module alone, at `modules/supernuxt/index.ts`.
+SuperNuxt is a Nuxt 4.6 layer. The package entry `.` is `nuxt.config.ts`, which calls `defineLayerConfig` in `config/layer.ts`. A consumer that extends the layer gets the module, the CSS, the landing page, this documentation, and the studio. The module alone is the separate package `@swcstudio/supernuxt-nuxt` (`npm i @swcstudio/supernuxt-nuxt`, then `modules: ["@swcstudio/supernuxt-nuxt"]`); framework-agnostic code is `@swcstudio/supernuxt-core` on npm and `@swcstudiospace/supernuxt-core` on JSR.
 
 Nuxt builds and serves the app with Vite. Rstack does not build the Nuxt app. It builds the side console, the tests, the lint pass, and the core library. User documentation is this Nuxt app. Pages are markdown in `content/docs`. There is no second docs site.
 
@@ -17,7 +17,7 @@ Extending the layer is the install the scaffolder writes:
 
 ```ts
 export default defineNuxtConfig({
-  extends: ["supernuxt"],
+  extends: ["@swcstudio/supernuxt"],
 });
 ```
 
@@ -27,15 +27,15 @@ Registering the module without the layer skips those pages and still installs th
 
 ```ts
 export default defineNuxtConfig({
-  modules: ["supernuxt"],
+  modules: ["@swcstudio/supernuxt-nuxt"],
 });
 ```
 
-Inside this repository the module is local: `modules: ["./modules/supernuxt"]`. The module's `configKey` is `supernuxt`, and it declares compatibility with Nuxt `>=4.0.0`. Parsed options are written to `runtimeConfig.public.supernuxt`. `useSuperNuxt()` reads them back.
+Inside this repository the module is the workspace package `packages/nuxt`, built with `@nuxt/module-builder` and registered as `@swcstudio/supernuxt-nuxt`. The module's `configKey` is `supernuxt`, and it declares compatibility with Nuxt `>=4.0.0`. Parsed options are written to `runtimeConfig.public.supernuxt`. `useSuperNuxt()` reads them back.
 
 The module auto-imports `useQuery`, `useMutation`, `useQueryClient`, `useLiveQuery`, `useStore`, `useForm`, `useTable`, `useVirtualizer`, `useHotkey`, `useHotkeys`, `useChat`, `useServerFn`, `useMissionBoard`, and `useSuperNuxt`. A page does not import them.
 
-The Query plugin in `modules/supernuxt/runtime/query.ts` builds one `QueryClient` per request. `staleTime` comes from the module options, and queries retry once. On the server it dehydrates that client during `app:rendered`. On the client it hydrates only when that state is present. Passing an empty state into `hydrate()` is avoided on purpose.
+The Query plugin in `packages/nuxt/src/runtime/query.ts` builds one `QueryClient` per request. `staleTime` comes from the module options, and queries retry once. On the server it dehydrates that client during `app:rendered`. On the client it hydrates only when that state is present. Passing an empty state into `hydrate()` is avoided on purpose.
 
 ## Ledger
 
@@ -45,7 +45,7 @@ Mission rows live in one process-local ledger. `shared/missions.ts` is the seed.
 
 The DB bench on `/studio/db` keeps inserts in a local-only collection. Ids that start with `local-` (`isDraftId`) stay on the client and are not patched through this ledger.
 
-Server functions read the ledger. They do not write it. `dispatchServerFn` in `src/domain/contracts.ts` takes a snapshot from `ledger.list()`.
+Server functions read the ledger. They do not write it. `dispatchServerFn` in `packages/core/src/contracts.ts` takes a snapshot from `ledger.list()`.
 
 ## Server functions
 
@@ -98,13 +98,13 @@ Rstack does not build the Nuxt app. `rstack.config.ts` is the Rstack CLI config 
 | `npm run lint`         | Rslint     | Lints the repository                          |
 | `npm run format`       | Rstack CLI | Formats with the shared printer               |
 | `npm run check`        | Rstack CLI | Lint plus format check                        |
-| `npm run lib`          | Rslib      | Bundles `src/index.ts` as ESM                 |
+| `npm run lib`          | Rslib      | Bundles `packages/core/src/index.ts` as ESM   |
 | `npm run rstack:build` | Rsbuild    | Writes the console to `public/rstack-console` |
 | `npm run rstack:dev`   | Rsbuild    | Serves that console on port 47831             |
 | `npm run doctor`       | Rsdoctor   | A build report for the Rsbuild console        |
 
 Rspack is the bundler underneath Rsbuild, Rslib, and Rstest. The pages you are reading are rendered by this Nuxt app from `content/docs`.
 
-TanStack Config, CLI, and Intent are installed for the framework, not for the studio benches. Config 0.22 has no root export, so `tooling/publish.ts` imports `@tanstack/config/publish`. Intent validates `skills/use-supernuxt/SKILL.md`.
+TanStack CLI and Intent are installed for the framework, not for the studio benches. Releases use Changesets (`.changeset/`) and `tooling/sync-versions.mjs`; Intent validates `skills/use-supernuxt/SKILL.md`.
 
 Continue with [Usage](/docs/usage) to create an app and call the module, or [Information](/docs/information) for install commands and publishing.

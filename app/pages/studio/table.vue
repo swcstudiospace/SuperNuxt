@@ -7,6 +7,7 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/vue-table";
+import type { Mission } from "@swcstudio/supernuxt-core";
 const board = useMissionBoard();
 
 if (import.meta.server) await board.prefetch();
@@ -26,15 +27,11 @@ const columns = [
   { accessorKey: "deltaV", header: "Delta-v" },
 ];
 
-const rows = computed({
-  get: () => [...board.missions.value],
-  set: () => undefined,
-});
-const table = useTable({
+const rows = computed(() => [...board.missions.value]);
+const table = useTable<typeof features, Mission>({
   features,
   columns,
-  // Vue Table's data ref wants an index signature Mission does not declare.
-  data: rows as never,
+  data: rows,
 });
 </script>
 
